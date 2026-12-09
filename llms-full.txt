@@ -593,7 +593,7 @@ Each will appear in the release notes when it ships, in the release that carries
 
 ### Where else things change
 
-The webhooks reference (https://dovilo.app/docs/webhooks/) carries its own changelog for the payload contract, so an integration that depends on the schema has one place to watch. The MCP reference (https://dovilo.app/docs/mcp/) documents both MCP servers; since Dovilo 2.0 they run on Dovilo's server, not inside the desktop app.
+The webhooks reference (https://dovilo.app/docs/webhooks/) carries its own changelog for the payload contract, so an integration that depends on the schema has one place to watch. The MCP reference (https://dovilo.app/docs/mcp/) documents both MCP servers; since Dovilo 2.0 they run on Dovilo's server, not inside the desktop app. On 9 December 2026 Agents MCP changed: the task list is an overview now. Task details, notes and documents come back in the part the agent asks for. A task with 31 notes went from 81 KB to 3 KB in `get_task`, and a list of eight such tasks from 446 KB to under 3 KB, measured on our development data.
 
 ## Data and privacy
 
