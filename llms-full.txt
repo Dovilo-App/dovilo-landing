@@ -4,7 +4,7 @@
 
 This file expands [llms.txt](https://dovilo.app/llms.txt) with the detail an assistant needs to answer questions about Dovilo without guessing: feature behaviour, the agent interface, the webhook contract, pricing, and the complete FAQ. Everything here is public documentation. Source pages are linked at the end.
 
-Last updated: 2026-11-10.
+Last updated: 2026-12-09.
 
 ## What Dovilo is
 
@@ -249,7 +249,7 @@ claude mcp add --transport http --scope local dovilo https://dovilo.app/mcp/agen
 
 Dovilo Desktop writes the config for 7 clients (Claude Code, Cursor, Cursor CLI, Codex CLI, Gemini CLI, Windsurf, Claude Desktop). The page links to both servers and every tool in the MCP reference, https://dovilo.app/docs/mcp/.
 
-A project carries its brief and its documents. Specs, decisions and checklists live in the project. Your coding agent reads them with `read_context`; a sub-project's agent reads its parent's too.
+A project carries its brief and its documents. Specs, decisions and checklists live in the project. Your coding agent reads them with `read_context`, by outline and section if it wants only part; a sub-project's agent reads its parent's too.
 
 - **Drafted in chat, approved on your phone.** ChatGPT or Claude proposes a document or an edit.
 - **Agents read, never write.** No agent tool changes a document.
@@ -284,9 +284,10 @@ The page also lists signed webhooks (delivered by the server, retried up to 5 ti
 - **Endpoint:** `https://dovilo.app/mcp/agents`. Agents work from any machine (a laptop, a server, a CI runner); **Dovilo Desktop does not need to be running**.
 - **Auth:** one API key per agent, created in the mobile app (with the AI Tasks module on, Settings > AI > AI Tasks, then New agent: a name, its projects, its key) or in Dovilo Desktop (Connect a new AI). The key is shown once, stored by Dovilo only as a hash, and sent as `Authorization: Bearer <key>`. A missing or wrong key gets HTTP 401 with a message that links to https://dovilo.app/downloads. Revoking or regenerating the key takes effect right away.
 - **Nine tools:** `list_tasks`, `get_task`, `read_context`, `update_status`, `update_step`, `add_step`, `skip_step`, `append_note`, `append_telemetry`.
+- **The three read tools return the part the agent asks for** (9 December 2026). The task list is an overview: `list_tasks` returns compact rows (`id`, `projectId`, `title`, `status`, `priority`, dates, `stepCount`, `stepsDone`, `noteCount`, with no description, context, steps or notes) and takes `status`, `updated_after` and `limit` (1 to 50, default 20; `truncated: true` when there are more). Without `status` it lists the agent's own running tasks, then queued tasks in the order to pick them, then awaiting-user tasks; `error` tasks, cancelled ones included, are no longer in the default list and come back with `status: "error"`. `get_task` returns a working view (steps, the last 2 notes, `approvalFeedback`, `noteCount`, `telemetryCount`); `include: ["notes"]` returns every note and `include: ["telemetry"]` the telemetry. `read_context` returns the context, the brief and the documents index; `include: ["relatedTasks"]` adds up to 20 other tasks; with `documentId` it returns only that document, paged at 30,000 characters (`offset`, `nextOffset`), with `outline: true` its headings, or with `heading` one section. Reads never carry the account id, connection ids, quota or webhook markers, or screenshot attachments. The six write tools, the webhook payload and Personal MCP did not change.
 - **Clients:** Claude Code, Cursor, Cursor CLI, Codex CLI, Gemini CLI, Windsurf and Claude Desktop have presets in the app's connect flow, which shows where each config goes and fills in the key. Claude Desktop goes through `mcp-remote` and needs Node.js. Anything else that speaks MCP over HTTP (a LangGraph app, a CI job) connects with the URL and the key.
 - **Connecting a client:** every client gets the server URL and the key as a bearer token in the `Authorization` header. Claude Code takes one command (`claude mcp add --transport http --scope local dovilo https://dovilo.app/mcp/agents --header "Authorization: Bearer <API_KEY>"`); Cursor and most other HTTP clients take an `mcpServers` entry with `"url": "https://dovilo.app/mcp/agents"` and `"headers": { "Authorization": "Bearer <API_KEY>" }`. Field names differ: Windsurf calls the URL `serverUrl`, Codex CLI takes a TOML block, Gemini CLI has its own `mcp add` command. Claude Code can keep the entry in a `.mcp.json` in the repository; that file holds the key, so the app reminds the user to add it to `.gitignore`. In Claude Code, `/mcp` then lists `dovilo` as connected, with 9 tools. Pro and Dovilo 2.0 or later are required.
-- **The first AI task:** create a project, write a short brief (goals, constraints, what to leave alone), add the job in the AI Tasks tab, then ask the agent for the work in plain language; it discovers the tools on its own. A typical run calls `list_tasks`, `get_task`, `read_context`, `update_status` (running), `update_step`, `add_step`, `append_note`, `append_telemetry` and `update_status` (done), and every call lands on the task, so the phone shows the step trail, notes and cost while it happens.
+- **The first AI task:** create a project, write a short brief (goals, constraints, what to leave alone), add the job in the AI Tasks tab, then ask the agent for the work in plain language; it discovers the tools on its own. A typical run calls `list_tasks`, `read_context`, `get_task`, `update_status` (running), `update_step`, `add_step`, `append_note`, `append_telemetry` and `update_status` (done), and every call lands on the task, so the phone shows the step trail, notes and cost while it happens.
 - **Agents see AI tasks only.** AI tasks are a separate surface from the personal to-do list: they are written for agents in the **AI Tasks** tab, inside a project. Nothing in My Tasks — personal tasks, lists, due dates, notes — is reachable through Agents MCP. An assistant asked "can an agent read my whole task list?" should answer: no, only the AI tasks written for it.
 - **Agents cannot create or delete tasks.** They read and update existing AI tasks. They can **cancel** a task they should not run, with a reason: an unclaimed queued task in their projects, or one they claimed. The task is stored as `error` with `cancelledAt` and stays visible as Cancelled. Cancelling is not deleting.
 - **Scope is per key.** A key belongs to one agent and the agent to the projects the user picked; the check runs on every call. Each project's brief describes goals and constraints.
@@ -592,7 +593,7 @@ Each will appear in the release notes when it ships, in the release that carries
 
 ### Where else things change
 
-The webhooks reference (https://dovilo.app/docs/webhooks/) carries its own changelog for the payload contract, so an integration that depends on the schema has one place to watch. The MCP reference (https://dovilo.app/docs/mcp/) documents both MCP servers; since Dovilo 2.0 they run on Dovilo's server, not inside the desktop app.
+The webhooks reference (https://dovilo.app/docs/webhooks/) carries its own changelog for the payload contract, so an integration that depends on the schema has one place to watch. The MCP reference (https://dovilo.app/docs/mcp/) documents both MCP servers; since Dovilo 2.0 they run on Dovilo's server, not inside the desktop app. On 9 December 2026 Agents MCP changed: the task list is an overview now. Task details, notes and documents come back in the part the agent asks for. A task with 31 notes went from 81 KB to 3 KB in `get_task`, and a list of eight such tasks from 446 KB to under 3 KB, measured on our development data.
 
 ## Data and privacy
 
