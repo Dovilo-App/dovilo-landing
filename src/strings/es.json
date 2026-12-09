@@ -344,7 +344,7 @@
       }
     },
     "ai": {
-      "updated": "2026-11-17",
+      "updated": "2026-12-09",
       "meta": {
         "title": "Lista de tareas MCP para tu agente de programación - Dovilo",
         "description": "Claude Code, Cursor y todo cliente MCP se conectan a Dovilo desde cualquier equipo y solo ven sus tareas de IA: 9 herramientas, sin crear ni borrar.",
@@ -362,6 +362,7 @@
       "hero": {
         "h1": "Dovilo: la lista de tareas desde la que trabaja tu agente de programación.",
         "sub": "Claude Code, Cursor y cualquier cliente MCP se conectan desde cualquier máquina y solo ven sus propias tareas de IA.",
+        "setupOffer": "La configuración va por nuestra cuenta: 5 tareas de IA extra, una vez, que nunca caducan.",
         "desktopAlt": "Dovilo Desktop: Tareas de IA de un proyecto, agrupadas por lo que necesita atención",
         "phoneAlt": "Tareas de IA de Dovilo en el móvil: el mismo proyecto con tareas que te necesitan, en curso, en cola y programadas",
         "caption": "La misma cola en el escritorio y en el móvil; tu propia lista queda fuera."
@@ -636,7 +637,7 @@
       }
     },
     "pricing": {
-      "updated": "2026-11-17",
+      "updated": "2026-12-09",
       "meta": {
         "title": "Precios: uso gratuito, Pro a $2.49 al mes - Dovilo",
         "description": "Precios de Dovilo: gratis para uso personal, Pro a $2.49 al mes. Pro añade la capa de IA, Desktop, sincronización y los dos paquetes.",
@@ -683,7 +684,7 @@
           "lead": "Todo lo de Gratis, y además",
           "lines": {
             "planning": "Planifica tu día con ChatGPT, Claude, Gemini o Grok y luego aprueba el plan en Dovilo.",
-            "agents": "Tareas de IA: asistentes de programación como Claude Code y Cursor se encargan de 15 tareas de IA al mes por ti.",
+            "agents": "Tareas de IA: asistentes de programación como Claude Code y Cursor se encargan de 15 tareas de IA al mes por ti. La configuración va por nuestra cuenta: 5 extra, una vez.",
             "desktop": "Dovilo Desktop para Windows y Mac",
             "sync": "Sincronización en la nube entre tus dispositivos",
             "ambience": "Paquete Atmósfera de Enfoque: 5 escenas y 16 capas de sonido",
