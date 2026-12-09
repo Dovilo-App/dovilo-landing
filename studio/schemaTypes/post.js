@@ -107,14 +107,17 @@ export const post = {
     {
       name: 'markdownBody',
       title: 'Body (Markdown)',
-      type: 'text',
-      rows: 40,
+      type: 'markdown',
       group: 'content',
+      /* The plugin appends ?w=450 by default; the build makes its own sizes from the
+       * original, so the plain CDN URL goes into the body. */
+      options: { imageUrl: (imageAsset) => imageAsset.url },
       description:
         'GitHub-flavoured Markdown: ## headings, tables, lists, links, bold, code fences, --- rules. ' +
         'A list of [Section](#section) links at the very top is rendered as a table of contents; the ' +
-        'anchors follow GitHub’s heading-id rules, so they resolve. Images are optional — an image on ' +
-        'the Sanity CDN is copied into the site at build time, anything else stays remote.',
+        'anchors follow GitHub’s heading-id rules, so they resolve. Images are optional: drag one into ' +
+        'the editor or click the bar under it to upload; it goes onto the Sanity CDN and is copied into ' +
+        'the site at build time, anything else stays remote.',
       validation: (Rule) => Rule.required(),
     },
     {

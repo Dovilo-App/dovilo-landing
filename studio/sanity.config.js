@@ -1,5 +1,7 @@
 import { defineConfig } from 'sanity';
 import { structureTool } from 'sanity/structure';
+import { media } from 'sanity-plugin-media';
+import { markdownSchema } from 'sanity-plugin-markdown';
 import { schemaTypes } from './schemaTypes/index.js';
 
 export default defineConfig({
@@ -9,7 +11,10 @@ export default defineConfig({
   projectId: '3unyshld',
   dataset: 'production',
 
-  plugins: [structureTool()],
+  /* media: the "Media" tab, a library to upload, tag and reuse images across posts.
+   * markdownSchema: the `markdown` field type (the body), with drag-and-drop image
+   * upload. The value is still a plain string, so build-blog.mjs and the API see no change. */
+  plugins: [structureTool(), media(), markdownSchema()],
 
   schema: { types: schemaTypes },
 
