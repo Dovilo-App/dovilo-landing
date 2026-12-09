@@ -51,7 +51,7 @@
   "description": "Reference for Dovilo's two remote Model Context Protocol servers. Agents MCP (https://dovilo.app/mcp/agents, bearer API key per agent) exposes nine tools over the AI tasks of the agent's projects, with no create or delete tool. Personal MCP (https://dovilo.app/mcp, OAuth with the Dovilo account) exposes eighteen tools that let ChatGPT, Claude, Gemini and Grok propose plans, tasks and AI-task changes for the user to approve. Covers authentication, error responses, connecting a client (Claude Code, Cursor and other MCP clients), status values including scheduled, repeat, cancelling, approval rules, planning from a chat assistant, upgrading from Desktop 1.8, the Pro plan and trial, and the questions developers ask.",
   "url": "https://dovilo.app/docs/mcp/",
   "inLanguage": "en",
-  "dateModified": "2026-11-17",
+  "dateModified": "2026-12-09",
   "publisher": {
     "@type": "Organization",
     "name": "Dovilo",
@@ -166,7 +166,7 @@
                 </li>
                 <li>
                   <a href="#agents-tools">Agents MCP tools</a>
-                  <ol><li><a href="#claiming">Claiming a task</a></li></ol>
+                  <ol><li><a href="#reads">Reading tasks and documents</a></li><li><a href="#claiming">Claiming a task</a></li></ol>
                 </li>
                 <li><a href="#statuses">Status values</a></li>
                 <li><a href="#scheduling">Scheduling and repeat</a></li>
@@ -273,8 +273,8 @@ Content-Type: application/json
 <pre><code>&gt; take my next Dovilo task and work it
 
 list_tasks       → 3 queued in "Landing rewrite"
-get_task         → "Split the pricing table by plan" (4 steps)
 read_context     → project brief + constraints
+get_task         → "Split the pricing table by plan" (4 steps)
 update_status    → running
 update_step      → 1 done · 2 done
 add_step         → "regenerate the OG image"
@@ -289,9 +289,9 @@ update_status    → done</code></pre>
           <div class="table-wrap"><table class="table">
             <thead><tr><th>Tool</th><th>Access</th><th>Inputs</th><th>What it does</th></tr></thead>
             <tbody>
-              <tr><td><code>list_tasks</code></td><td>read</td><td><code>status?</code> <code>updated_after?</code></td><td>AI tasks in the agent's projects. Finished tasks are left out unless <code>status</code> asks for one. <code>updated_after</code> takes the server's <code>updatedAt</code> (Unix ms) from an earlier response and returns only tasks changed since. Scheduled tasks are never returned.</td></tr>
-              <tr><td><code>get_task</code></td><td>read</td><td><code>id</code></td><td>One task in full: status, steps, notes, telemetry, and <code>approvalFeedback</code>, the user's latest reply or plan guidance.</td></tr>
-              <tr><td><code>read_context</code></td><td>read</td><td><code>id</code> <code>documentId?</code></td><td>The task's context text and note attachments, the project's name and brief, the parent brief, the project's documents index, one document's text by <code>documentId</code>, any <code>approvalFeedback</code>, and up to 20 related tasks in the same project.</td></tr>
+              <tr><td><code>list_tasks</code></td><td>read</td><td><code>status?</code> <code>updated_after?</code> <code>limit?</code></td><td>The overview: one compact row for each AI task in the agent's projects, with no description, context, steps or notes. Finished tasks are left out unless <code>status</code> asks for one. <code>updated_after</code> takes the server's <code>updatedAt</code> (Unix ms) from an earlier response and returns only tasks changed since. Scheduled tasks are never returned. <a href="#reads">Details below</a>.</td></tr>
+              <tr><td><code>get_task</code></td><td>read</td><td><code>id</code> <code>include?</code></td><td>One task as a working view: status, steps, the last 2 notes, and <code>approvalFeedback</code>, the user's latest reply or plan guidance. <code>include</code> adds every note or the telemetry.</td></tr>
+              <tr><td><code>read_context</code></td><td>read</td><td><code>id</code> <code>include?</code> <code>documentId?</code> <code>offset?</code> <code>outline?</code> <code>heading?</code></td><td>The task's context text and note attachments, the project's name and brief, the parent brief, the project's documents index and any <code>approvalFeedback</code>. <code>include</code> adds related tasks. With <code>documentId</code> it returns only that document: its text, its outline or one section.</td></tr>
               <tr><td><code>update_status</code></td><td>write</td><td><code>id</code> <code>status</code> <code>note?</code> <code>reason?</code> <code>error?</code></td><td>Claims a task with <code>running</code>, then moves it to <code>awaiting-user</code>, <code>done</code>, <code>done-with-errors</code> or <code>error</code>. <code>awaiting-user</code> is refused unless the task has a note since the claim or the call carries a <code>note</code>. <code>cancelled</code> needs a <code>reason</code>: see <a href="#cancelling">Cancelling</a>.</td></tr>
               <tr><td><code>update_step</code></td><td>write</td><td><code>id</code> <code>stepId</code> <code>status</code> <code>note?</code></td><td>Sets a step to <code>pending</code>, <code>running</code>, <code>done</code>, <code>error</code> or <code>skipped</code>. When every step has finished, the task finishes with it as <code>done</code>; to finish with errors, send <code>done-with-errors</code> before the last step.</td></tr>
               <tr><td><code>add_step</code></td><td>write</td><td><code>id</code> <code>title</code> <code>skippable</code> <code>afterOrder?</code></td><td>Adds a step. <code>skippable</code> says whether the task can go on if the step fails; <code>afterOrder</code> places it after an existing step.</td></tr>
@@ -301,12 +301,42 @@ update_status    → done</code></pre>
             </tbody>
           </table></div>
 
+          <h3 id="reads">Reading tasks and documents <a class="h-anchor" href="#reads" aria-hidden="true" tabindex="-1"></a></h3>
+          <p>The task list is an overview. Task details, notes and documents come back in the part the agent asks for, so a long list or a long task does not fill its context window before the work starts. Reads carry no account id, connection id, quota or webhook marker, and no screenshot attachments.</p>
+          <p><code>list_tasks</code> returns <code>{ tasks, scopedProjects, truncated? }</code>. <code>scopedProjects</code> is <code>[{ id, name }]</code>. Each row in <code>tasks</code> has:</p>
+          <ul>
+            <li><code>id</code>, <code>projectId</code>, <code>title</code>, <code>status</code>, <code>priority</code>, <code>createdAt</code> and <code>updatedAt</code>. <code>projectId</code> matches an <code>id</code> in <code>scopedProjects</code>.</li>
+            <li><code>approvedAt</code>, <code>dryRun</code>, <code>autoApprovePlan</code> and <code>hasFeedback</code>, when the task has them.</li>
+            <li><code>stepCount</code>, <code>stepsDone</code> and <code>noteCount</code>. The steps and notes themselves come from <code>get_task</code>, the context from <code>read_context</code>.</li>
+          </ul>
+          <ul>
+            <li>Without <code>status</code>: the agent's own running tasks, then queued tasks in the order to pick them, then <code>awaiting-user</code> tasks. With <code>status</code>: only that status.</li>
+            <li><code>error</code> tasks, cancelled ones included, are no longer in the default list; <code>status: "error"</code> returns them.</li>
+            <li>With <code>updated_after</code> and no <code>status</code>, every status comes back, oldest change first.</li>
+            <li><code>limit</code> is 1 to 50 and defaults to 20. <code>truncated: true</code> says there are more rows.</li>
+            <li>Another agent's running task and scheduled tasks are not listed.</li>
+          </ul>
+          <p><code>get_task</code> returns <code>{ task }</code> with <code>id</code>, <code>projectId</code>, <code>title</code>, <code>description</code>, <code>status</code>, <code>priority</code>, <code>dryRun</code>, <code>autoApprovePlan</code>, <code>approvalFeedback</code>, <code>approvedAt</code>, <code>error</code>, <code>lastStatusNote</code>, <code>steps</code>, <code>createdAt</code>, <code>updatedAt</code>, <code>claimedAt</code>, <code>startedAt</code>, <code>completedAt</code>, <code>cancelledAt</code>, <code>scheduledAt</code>, <code>isRecurring</code>, <code>recurrenceType</code>, <code>noteCount</code>, <code>notes</code> and <code>telemetryCount</code>.</p>
+          <ul>
+            <li><code>steps</code> is <code>[{ id, order, title, skippable, status, note? }]</code>.</li>
+            <li><code>notes</code> holds the last 2 entries, <code>{ at, agentName, text }</code>. <code>include: ["notes"]</code> returns every entry; <code>noteCount</code> says how many there are.</li>
+            <li><code>include: ["telemetry"]</code> adds the telemetry entries.</li>
+            <li>The context is not in <code>get_task</code>; it is in <code>read_context</code>.</li>
+          </ul>
+          <p><code>read_context</code> without <code>documentId</code> returns <code>{ text, attachments, approvalFeedback?, project: { name, brief?, parentBrief?, documents } }</code>. <code>documents</code> is the index of the Markdown documents of the project and its parent: <code>id</code>, <code>projectId</code>, <code>title</code>, <code>version</code>, <code>updatedAt</code> and <code>bytes</code>.</p>
+          <ul>
+            <li><code>include: ["relatedTasks"]</code> adds up to 20 other tasks of the project as <code>{ id, title, status }</code>, open ones first, then the newest.</li>
+            <li>With <code>documentId</code>, only <code>{ document }</code> comes back: its metadata and <code>text</code>, at most 30,000 characters from <code>offset</code>. While <code>nextOffset</code> is present, call again with <code>offset</code> set to it.</li>
+            <li>With <code>documentId</code> and <code>outline: true</code>, the document's headings come back as <code>[{ heading, level, offset, chars }]</code>, with no text.</li>
+            <li>With <code>documentId</code> and <code>heading</code>, one section comes back, from the first heading line that equals it to the next heading of the same or a higher level, paged the same way.</li>
+          </ul>
+
           <p>A project can sit under a parent project, one level deep. An agent assigned to a sub-project also reads its parent's brief and documents: <code>read_context</code> returns <code>parentBrief</code> next to <code>brief</code>, and the project's own brief wins where they differ. Agents are not assigned to sub-projects through the parent. A parent hidden from AI Tasks shares nothing.</p>
 
           <h3 id="claiming">Claiming a task <a class="h-anchor" href="#claiming" aria-hidden="true" tabindex="-1"></a></h3>
           <p>Two agents can see the same queued task, so the first write is a claim, and the claim is atomic.</p>
           <ol>
-            <li>Read the task with <code>read_context</code> and <code>get_task</code>. The project brief in <code>read_context</code> is the user's instructions for the work.</li>
+            <li>Read the task in parts. <code>list_tasks</code> is the overview: take the task the user names, otherwise the first queued one. <code>read_context</code> returns the task's context, the brief and the documents index; the project brief is the user's instructions for the work. <code>get_task</code> returns the steps and the last notes. Then read the documents the task or brief names, by section when the task names a section: <code>outline: true</code> for the headings, then <code>heading</code>.</li>
             <li>Claim it with <code>update_status</code> <code>running</code>, from <code>queued</code> or <code>awaiting-user</code>. Of two agents claiming at once, exactly one wins; the other gets an error with <code>domainCode</code> <code>TASK_ALREADY_CLAIMED</code> and should leave the task alone.</li>
             <li>Only then write steps, notes and telemetry. Writes before the claim can race another agent.</li>
             <li>If the task asks for a plan first, write the plan with <code>add_step</code>, say so in a note, set <code>awaiting-user</code> and stop until the user approves it.</li>
@@ -395,7 +425,7 @@ update_status    → done</code></pre>
           </ul>
 
           <h2 id="project-documents">Project documents <a class="h-anchor" href="#project-documents" aria-hidden="true" tabindex="-1"></a></h2>
-          <p>Your AI projects can hold Markdown documents, such as specs, analyses and notes. Connected chat apps (ChatGPT, Claude and others) can read them and propose new documents or edits with <code>get_project_document</code>, <code>create_project_document</code> and <code>update_project_document</code>. These tools need AI task access for the connection. Every proposal waits in the Dovilo app until you approve it; Dovilo then applies it and keeps the last 5 earlier versions. Coding agents read a project's documents through <code>read_context</code>. Limits, in bytes of UTF-8 text: 60,000 per proposal, 200,000 per document, 50 documents and 2,000,000 bytes per project, and 200 documents and 10,000,000 bytes per account (earlier versions included). Up to 10 proposals can wait for review at once; there is no daily limit. Documents are Markdown text only: no embedded files and no attachments. You can delete a document in the Dovilo app, and deleting a project deletes its documents. No MCP server has a delete tool. Sending a proposal is free; approving it needs Pro.</p>
+          <p>Your AI projects can hold Markdown documents, such as specs, analyses and notes. Connected chat apps (ChatGPT, Claude and others) can read them and propose new documents or edits with <code>get_project_document</code>, <code>create_project_document</code> and <code>update_project_document</code>. These tools need AI task access for the connection. Every proposal waits in the Dovilo app until you approve it; Dovilo then applies it and keeps the last 5 earlier versions. Coding agents read a project's documents through <code>read_context</code>, as text in pages, as an outline of headings, or one section by heading (<a href="#reads">details</a>). Limits, in bytes of UTF-8 text: 60,000 per proposal, 200,000 per document, 50 documents and 2,000,000 bytes per project, and 200 documents and 10,000,000 bytes per account (earlier versions included). Up to 10 proposals can wait for review at once; there is no daily limit. Documents are Markdown text only: no embedded files and no attachments. You can delete a document in the Dovilo app, and deleting a project deletes its documents. No MCP server has a delete tool. Sending a proposal is free; approving it needs Pro.</p>
 
           <h2 id="approval">Approval rules <a class="h-anchor" href="#approval" aria-hidden="true" tabindex="-1"></a></h2>
           <p>The AI proposes. You approve. What a chat assistant writes waits in the AI inbox on the user's phone, which gets a notification, until the user approves it there.</p>
@@ -489,6 +519,7 @@ update_status    → done</code></pre>
 
           <h2 id="changelog">Changelog <a class="h-anchor" href="#changelog" aria-hidden="true" tabindex="-1"></a></h2>
           <ul>
+            <li><strong>9 December 2026</strong>: On Agents MCP the task list is an overview. <code>list_tasks</code> returns compact rows and takes <code>limit</code>; <code>error</code> tasks, cancelled ones included, are no longer in the default list. <code>get_task</code> returns a working view with the last 2 notes, and <code>include</code> adds every note or the telemetry. <code>read_context</code> returns related tasks only with <code>include</code>; with <code>documentId</code> it returns only the document, and <code>outline</code> and <code>heading</code> read its headings or one section. Rows and <code>get_task</code> carry <code>projectId</code>. The six write tools and Personal MCP do not change.</li>
             <li><strong>17 November 2026</strong>: Personal MCP has 18 tools: <code>update_project_brief</code> proposes a project brief (Dovilo 2.4 or later on the phone) and <code>get_setup_guide</code> returns the setup procedure. <code>list_projects</code> returns <code>hasBrief</code> and <code>briefChars</code>, and the brief text only with <code>briefs: true</code>. On Agents MCP, <code>awaiting-user</code> is refused without a note, a note holds up to 4,000 characters, and the server instructions are a short working loop. Every Pro account gets 5 extra AI tasks once.</li>
             <li><strong>November 2026</strong>: Personal MCP has 16 tools: <code>get_project_document</code>, <code>create_project_document</code> and <code>update_project_document</code> are new, and their writes wait for approval on the phone. Every Personal MCP result carries <code>now</code> (date, weekday, time, time zone), and dates in the past are refused. <code>read_context</code> returns <code>parentBrief</code> and the documents of the project and its parent; with <code>documentId</code> and <code>offset</code> it returns one document's text in <code>document.text</code>, up to 30,000 characters a page, with <code>nextOffset</code> when more follows. <code>list_projects</code> returns <code>parentId</code> and each project's documents. Document proposals no longer have a daily limit; up to 10 can wait for your review at once.</li>
             <li><strong>Dovilo 2.0</strong>: Agents MCP over HTTPS at <code>https://dovilo.app/mcp/agents</code>, with a key per agent; the server built into Desktop 1.8 stops. New status <code>scheduled</code> and repeating tasks. Agents can cancel a task with a reason. <code>get_task</code> returns <code>approvalFeedback</code>. Personal MCP at <code>https://dovilo.app/mcp</code>, with 13 tools.</li>
