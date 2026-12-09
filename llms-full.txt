@@ -807,6 +807,7 @@ It is a solo-built product, shipping regularly on four platforms. Releases are p
 
 Long-form posts, newest first — full text at each link, and an RSS feed at https://dovilo.app/blog/feed.xml.
 
+- [How I build Dovilo with Dovilo: one engineer, five coding agents](https://dovilo.app/blog/how-i-build-dovilo-with-dovilo/) — 2026-12-09. One engineer, five Claude Code agents, one task list: how Dovilo is planned, approved on a phone and shipped, and what still does not work.
 - [Task manager for programmers: what to look for](https://dovilo.app/blog/task-manager-for-programmers-what-to-look-for-in-2026/) — 2026-10-04. Developer task management has three separate layers: your own plan, the team issue tracker, and the agent queue. Most tools cover one. Here is how to tell which you need.
 - [Productivity RPG: how to build an XP system for real work](https://dovilo.app/blog/productivity-rpg-how-to-build-an-xp-system-for-real-work/) — 2026-10-03. XP, quests, stats and levels applied to actual tasks. A four-step system you can run in a notebook, with XP ranges to start from and the parts that usually break.
 - [Productivity gamification: what the research actually shows](https://dovilo.app/blog/productivity-gamification-what-the-research-actually-shows/) — 2026-10-01. Gamification reliably raises engagement in short studies. Long-term evidence is thinner than the marketing suggests. What holds up, what does not, and how to test it.

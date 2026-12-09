@@ -661,7 +661,7 @@
   <!-- BLOG:START -->
   <url>
     <loc>https://dovilo.app/blog/</loc>
-    <lastmod>2026-11-10</lastmod>
+    <lastmod>2026-12-09</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://dovilo.app/blog/"/>
@@ -674,7 +674,7 @@
 
   <url>
     <loc>https://dovilo.app/tr/blog/</loc>
-    <lastmod>2026-11-10</lastmod>
+    <lastmod>2026-12-09</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.6</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://dovilo.app/blog/"/>
@@ -687,7 +687,7 @@
 
   <url>
     <loc>https://dovilo.app/es/blog/</loc>
-    <lastmod>2026-11-10</lastmod>
+    <lastmod>2026-12-09</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.6</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://dovilo.app/blog/"/>
@@ -700,7 +700,7 @@
 
   <url>
     <loc>https://dovilo.app/fr/blog/</loc>
-    <lastmod>2026-11-10</lastmod>
+    <lastmod>2026-12-09</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.6</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://dovilo.app/blog/"/>
@@ -713,7 +713,7 @@
 
   <url>
     <loc>https://dovilo.app/de/blog/</loc>
-    <lastmod>2026-11-10</lastmod>
+    <lastmod>2026-12-09</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.6</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://dovilo.app/blog/"/>
@@ -722,6 +722,13 @@
     <xhtml:link rel="alternate" hreflang="fr" href="https://dovilo.app/fr/blog/"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://dovilo.app/de/blog/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://dovilo.app/blog/"/>
+  </url>
+
+  <url>
+    <loc>https://dovilo.app/blog/how-i-build-dovilo-with-dovilo/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
   </url>
 
   <url>

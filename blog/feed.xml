@@ -6,7 +6,150 @@
   <atom:link href="https://dovilo.app/blog/feed.xml" rel="self" type="application/rss+xml"/>
   <description>Notes written while building Dovilo, a free to-do list with a focus timer and a city builder, by one engineer in Istanbul.</description>
   <language>en</language>
-  <lastBuildDate>Sun, 04 Oct 2026 08:56:07 GMT</lastBuildDate>
+  <lastBuildDate>Wed, 09 Dec 2026 14:00:22 GMT</lastBuildDate>
+  <item>
+    <title>How I build Dovilo with Dovilo: one engineer, five coding agents</title>
+    <link>https://dovilo.app/blog/how-i-build-dovilo-with-dovilo/</link>
+    <guid isPermaLink="true">https://dovilo.app/blog/how-i-build-dovilo-with-dovilo/</guid>
+    <pubDate>Wed, 09 Dec 2026 14:00:22 GMT</pubDate>
+    <description>One engineer, five Claude Code agents, one task list: how Dovilo is planned, approved on a phone and shipped, and what still does not work.</description>
+    <category>Building Dovilo</category>
+    <category>AI &amp; agents</category>
+    <content:encoded><![CDATA[<nav aria-label="On this page">
+<p>On this page</p>
+<ul>
+<li><a href="#the-setup-in-one-paragraph">The setup in one paragraph</a></li>
+<li><a href="#who-does-what">Who does what</a></li>
+<li><a href="#where-the-memory-lives">Where the memory lives</a></li>
+<li><a href="#the-life-of-one-task">The life of one task</a></li>
+<li><a href="#one-feature-four-repos-three-days">One feature, four repos, three days</a></li>
+<li><a href="#the-rules-that-keep-it-safe">The rules that keep it safe</a></li>
+<li><a href="#what-does-not-work-yet">What does not work yet</a></li>
+<li><a href="#the-numbers-as-of-10-november-2026">The numbers, as of 10 November 2026</a></li>
+<li><a href="#try-the-same-setup">Try the same setup</a></li>
+<li><a href="#frequently-asked-questions">Frequently asked questions</a></li>
+</ul>
+</nav>
+<p>Dovilo is a to-do app with focus sessions, a city you build from finished work, and a task list that coding agents work out of. It runs on iOS, Android, Windows and macOS. There is one engineer behind it, me, in Istanbul.</p>
+<p>Since 27 October 2026 I have not written the code by hand. Every change is made by a Claude Code agent, one per repository, and every one of those changes starts as a task in Dovilo that I approved on my phone. This post is how that works in practice, what it costs, and the parts that are still rough.</p>
+<p>One thing first: this is my own workflow, not a mode built into the product. Dovilo gives you projects, briefs, documents, AI tasks and approvals. Who plans, how many agents there are, which rules they follow and what needs a typed go are choices I made for myself, and you can arrange yours differently.</p>
+<h2 id="the-setup-in-one-paragraph">The setup in one paragraph</h2>
+<p>Claude, in a claude.ai project, plans the work and writes the tasks. The tasks land in Dovilo through its MCP server, and I approve them on the phone. Five Claude Code agents, one per repo, pick them up from Dovilo&#39;s Agents MCP, read the project&#39;s brief and documents, do the work, and report back on the same task. Anything irreversible, such as a production deploy or a merge that publishes the website, waits until I type &quot;go&quot; in the terminal.</p>
+<figure class="figure"><picture><source media="(prefers-reduced-motion: reduce)" srcset="/blog/media/35775ade0a54516dd0daa5f2183dc80eeee68a78-960.png" type="image/png"><img src="/blog/media/35775ade0a54516dd0daa5f2183dc80eeee68a78.gif" width="960" height="640" alt="Animated diagram: a planning chat, an approval on a phone and five coding agent terminals connected through Dovilo, with a go key for production" loading="lazy" decoding="async"></picture><figcaption>One loop: the plan is written in a chat, approved on the phone, worked by five coding agents, and production waits for a typed go.</figcaption></figure>
+<h2 id="who-does-what">Who does what</h2>
+<div class="table-wrap"><table class="table">
+<thead>
+<tr>
+<th>Role</th>
+<th>Who</th>
+<th>Does</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Product owner and project manager</td>
+<td>Claude in a claude.ai project</td>
+<td>Plans features, writes decision documents, writes and proposes agent tasks, reads the reports</td>
+</tr>
+<tr>
+<td>Engineers</td>
+<td>Five Claude Code agents: backend, mobile, desktop, website, edge</td>
+<td>One repo each. Work their tasks, ask when they need a decision, report what they did and what they did not test</td>
+</tr>
+<tr>
+<td>Approver and operator</td>
+<td>Me</td>
+<td>Approves every task on the phone, answers questions, types &quot;go&quot; for production steps, tests on real devices</td>
+</tr>
+<tr>
+<td>The hub</td>
+<td>Dovilo itself</td>
+<td>Projects, AI tasks, project briefs and documents, my own release checklist</td>
+</tr>
+</tbody></table>
+</div>
+<p>The agents do not see each other. If the mobile app needs a server change first, the mobile agent says so in a note and stops, and the order of work is decided in the planning chat. That sounds slow. In practice it keeps every agent&#39;s context small and every task clearly scoped.</p>
+<p>The split is also a context split. The planning chat does not read the app or server code: it knows the product, the decisions and the order of work, and learns about the code from the agents&#39; reports. A coding agent never holds the whole plan: it knows its repo and the one task in front of it. Neither context has to carry the other, so both stay small.</p>
+<h2 id="where-the-memory-lives">Where the memory lives</h2>
+<p>Agents forget between sessions. So nothing important lives in a chat or in an agent&#39;s head.</p>
+<p><strong>Decisions have numbers.</strong> Every product or technical decision gets an A-number that is unique across the whole project. A139 is sub-projects, A144 is list colours, A147 is the limits on document proposals. On 10 November the next free number was A148. A month later it is A155.</p>
+<p><strong>Decisions live in Dovilo, not in the repos.</strong> Each repo is a project in Dovilo, and each project holds its own documents: decision analyses, design language, architecture rules, checklists. Cross-repo documents, such as the product brief, the API contract between the apps and the server, and a running Status page, sit in a parent project that every child project can read. On 9 November the last <code>docs/</code> folder was deleted from the repos. Each <code>CLAUDE.md</code> now points to the Dovilo documents instead.</p>
+<p><strong>Agents read them the way any agent would.</strong> The Agents MCP has a <code>read_context</code> tool. It returns the project&#39;s brief, a directory of its documents, and one document&#39;s full text on request. A task names the documents it depends on, and the agent fetches them.</p>
+<p>Every planning session starts the same way: read Status, read the working protocol, then whatever Status points to. Every session ends with a proposed Status update, which I approve like anything else.</p>
+<h2 id="the-life-of-one-task">The life of one task</h2>
+<p>Here is what happens between &quot;this needs doing&quot; and &quot;it is live&quot;.</p>
+<ol>
+<li><strong>Planning.</strong> In the claude.ai project, Claude and I agree on the scope. Claude writes the task: what to do, what not to touch, which documents to read, how to check it, and a short &quot;Model and order&quot; block at the top. The block says which model and effort to use and which task has to be finished first. An agent that cannot honour it does not start.</li>
+<li><strong>Proposal.</strong> Claude sends the task through Dovilo&#39;s Personal MCP. It does not appear in the agent&#39;s list yet. It lands in my AI inbox as a proposal.</li>
+<li><strong>Approval.</strong> I read it on the phone and approve or reject it. Nothing an AI writes reaches an agent without that step.</li>
+<li><strong>Work.</strong> I tell the agent in its terminal to take its next Dovilo task. It reads the brief and the named documents, sets the task to <code>running</code>, and marks steps as it goes. If it finds a step nobody planned, it adds it with <code>add_step</code>. If a step turns out to be unnecessary, it skips it with <code>skip_step</code>. Notes and telemetry (model, tokens, cost, duration) land on the task while it works.</li>
+<li><strong>Questions.</strong> When the agent hits a decision it should not make alone, it writes the question as a note with concrete options, sets <code>awaiting-user</code> and stops. I answer on the same task, from the phone or from the planning chat, and the task goes back in the queue.</li>
+<li><strong>Report.</strong> The last note is a report in a fixed shape: what changed (commits, pull requests, deploys), the checks it ran, what it did not test, and what waits on me.</li>
+<li><strong>Go.</strong> An approved task is permission for the pushes, merges and development deploys it names. Production deploys, store releases and merges that publish the website need &quot;go&quot; typed by me in the terminal, every time.</li>
+</ol>
+<p>The agent&#39;s toolbox is deliberately small: nine tools, three to read and six to write. There is no tool to create a task and no tool to delete one. An agent can cancel a task with a reason, and the task stays visible as Cancelled.</p>
+<h2 id="one-feature-four-repos-three-days">One feature, four repos, three days</h2>
+<p>Project documents, the feature that holds all those decision documents, went through this loop itself.</p>
+<ul>
+<li><strong>6 November:</strong> a read-only discovery task for the backend agent. Five questions about the data model, the MCP tools and which old app versions would be affected. No code changes allowed. The report came back on 7 November with sizes for each part, marked as rough guesses.</li>
+<li><strong>7 and 8 November:</strong> two tasks in parallel. The server got the documents collection, the approval flow and three new tools on the Personal MCP. The mobile app got a proposal card in the AI inbox with the full text and Approve or Reject. On 8 November a second round gave the phone and Desktop a Documents section in each project.</li>
+<li><strong>8 November:</strong> production. The backend agent cannot deploy to production; Claude Code&#39;s auto mode blocks that step, so I ran the deploy commands from my own terminal. The first attempt failed before anything was uploaded: unquoted commas in PowerShell turned one argument into an array. The retry quoted it.</li>
+<li><strong>9 November, 15:47:</strong> from Claude Code, the agents could see a document&#39;s title and size but not its text. The planning chat wrote a task, I approved it, and the fix was on production at 16:07.</li>
+</ul>
+<p>That last bug is the reason I build Dovilo this way. I found it because my own agents depend on the feature every day, not because a user reported it.</p>
+<h2 id="the-rules-that-keep-it-safe">The rules that keep it safe</h2>
+<p>None of these are new ideas. They are just enforced in the tool instead of remembered.</p>
+<ul>
+<li><strong>Agents never see my personal list.</strong> My Tasks is not on the agent&#39;s tool surface at all. It is not hidden by a filter; there is no tool that reads it.</li>
+<li><strong>Agents work only in their projects.</strong> Each agent key is assigned to projects. The backend agent cannot read the website project&#39;s tasks.</li>
+<li><strong>No MCP has a delete tool.</strong> Not the agents&#39; server, not the one ChatGPT or Claude use for planning.</li>
+<li><strong>Every AI write waits for a person.</strong> Plans, agent tasks, document changes and every reply that reaches an agent are approved first.</li>
+<li><strong>Production needs a typed &quot;go&quot;.</strong> Approval on the phone covers the work. It never covers the irreversible step.</li>
+<li><strong>Agents do not talk to each other.</strong> A handoff between repos goes through the planning chat and my approval. That is on purpose: I run the process, and nothing is agreed between two agents without me.</li>
+<li><strong>Reports say what was not tested.</strong> &quot;Merged to master and pushed. Online delete not tested.&quot; is a normal last note, and it tells me exactly what to try on a device.</li>
+</ul>
+<h2 id="what-does-not-work-yet">What does not work yet</h2>
+<p>Some of this is still rough, and I would rather say it here.</p>
+<ul>
+<li><strong>The agent does not start on its own.</strong> After I approve a task, I still open the terminal and tell the agent to take its next task.</li>
+<li><strong>My answer to an agent&#39;s question is not shown in the apps yet.</strong> The agent receives it, but the task only shows the agent&#39;s side of the conversation.</li>
+<li><strong>The quota is not built for this volume.</strong> Pro includes 15 AI tasks a month. I go past that and buy the same top-up packs as anyone else, from $0.99, and they never expire.</li>
+<li><strong>Visual checks are mine.</strong> An agent can build and run the app, but whether a screen looks right is still something I look at on a real phone.</li>
+</ul>
+<h2 id="the-numbers-as-of-10-november-2026">The numbers, as of 10 November 2026</h2>
+<ul>
+<li>5 repositories, 5 Claude Code agents, 1 person</li>
+<li>147 numbered decisions (A1 to A147)</li>
+<li>37 project documents across six projects</li>
+<li>At least 50 agent tasks created between the evening of 5 November and 10 November</li>
+<li>Desktop 2.3.0 released on 8 November, Mobile 2.3.0 on 9 November, two website releases on 10 November</li>
+</ul>
+<p>Since then: Mobile 2.4.0 shipped on 16 November with a redesigned approval list, the decision numbers reached A154, and the same six projects now hold 43 documents.</p>
+<p>This blog was part of it too. On 10 November its 21 older posts were brought up to date the same way: Claude wrote the changes into the CMS as drafts, compared each one with its target text, and published them after I said go.</p>
+<h2 id="try-the-same-setup">Try the same setup</h2>
+<p>You do not need my five repos to use the loop. The parts are the same for one project.</p>
+<ol>
+<li>Get Dovilo on the <a href="https://apps.apple.com/app/dovilo/id6761195015?ct=blog_how_built&amp;mt=8" target="_blank" rel="noopener">App Store</a> or <a href="https://play.google.com/store/apps/details?id=com.dovilo.app&amp;utm_source=blog&amp;utm_medium=article&amp;utm_campaign=blog_how_built" target="_blank" rel="noopener">Google Play</a> and start the 7-day Pro trial in the app. Pro is $2.49/month, $19.99/year or $49.99 lifetime. Setup is on us: every Pro account, trial included, gets 5 extra AI tasks once, and they never expire.</li>
+<li>Create a project, write its brief, and add documents the agent should read.</li>
+<li>Create an agent, copy its key once, and point Claude Code, Cursor or any MCP client at <code>https://dovilo.app/mcp/agents</code>. The <a href="https://dovilo.app/docs/setup/">guided setup</a> covers an existing repo and a new project.</li>
+<li>If you plan in ChatGPT, Claude, Gemini or Grok, <a href="https://dovilo.app/plan/#connect-your-ai">connect it</a> so it can propose tasks for you to approve.</li>
+<li>Tell the agent: take my next Dovilo task and work it.</li>
+</ol>
+<p>Everything about the agent side is on <a href="https://dovilo.app/ai/">dovilo.app/ai</a>.</p>
+<h2 id="frequently-asked-questions">Frequently asked questions</h2>
+<p><strong>Do you really write no code yourself?</strong>
+Since 27 October 2026, no. I decide what gets built, approve every task, answer the agents&#39; questions, run the production steps and test on devices. The code is written by the agents.</p>
+<p><strong>Why one agent per repo instead of one agent for everything?</strong>
+Smaller context and clearer ownership. Each agent knows one codebase, its checks and its rules, and a task never has to explain the other four.</p>
+<p><strong>Which models do the agents use?</strong>
+The task says. By default a medium-effort model; a stronger model at high effort for anything that touches data, sync or compatibility with older app versions.</p>
+<p><strong>Can an agent ship to production by itself?</strong>
+No. Production deploys, store releases and website merges need &quot;go&quot; typed in the terminal by me.</p>
+<p><strong>Can I see the agents&#39; tasks?</strong>
+Not publicly. What is public is the <a href="https://github.com/Dovilo-App/dovilo-desktop-releases" target="_blank" rel="noopener">release history</a> and the <a href="https://dovilo.app/changelog/">changelog</a>.</p>
+<p><strong>Is this a team workflow?</strong>
+No. It is built for one developer working with AI agents.</p>
+]]></content:encoded>
+  </item>
   <item>
     <title>Task manager for programmers: what to look for</title>
     <link>https://dovilo.app/blog/task-manager-for-programmers-what-to-look-for-in-2026/</link>
