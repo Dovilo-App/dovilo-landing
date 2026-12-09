@@ -344,7 +344,7 @@
       }
     },
     "ai": {
-      "updated": "2026-11-17",
+      "updated": "2026-12-09",
       "meta": {
         "title": "MCP-Aufgabenliste, aus der dein Coding-Agent arbeitet - Dovilo",
         "description": "Claude Code, Cursor und jeder MCP-Client verbinden sich von überall mit Dovilo und sehen nur eigene KI-Aufgaben: 9 Tools, ohne Erstellen und Löschen.",
@@ -362,6 +362,7 @@
       "hero": {
         "h1": "Dovilo: die Aufgabenliste, aus der dein Coding-Agent arbeitet.",
         "sub": "Claude Code, Cursor und jeder MCP-Client verbinden sich von jedem Rechner und sehen nur ihre eigenen KI-Aufgaben.",
+        "setupOffer": "Die Einrichtung geht auf uns: einmalig 5 zusätzliche KI-Aufgaben, die nie verfallen.",
         "desktopAlt": "Dovilo Desktop: KI-Aufgaben eines Projekts, gruppiert danach, was Aufmerksamkeit braucht",
         "phoneAlt": "Dovilo KI-Aufgaben auf dem Smartphone: dasselbe Projekt mit Aufgaben, die auf dich warten, laufen, anstehen oder geplant sind",
         "caption": "Dieselbe Warteschlange am Schreibtisch und auf dem Handy; deine eigene Liste bleibt außen vor."
@@ -636,7 +637,7 @@
       }
     },
     "pricing": {
-      "updated": "2026-11-17",
+      "updated": "2026-12-09",
       "meta": {
         "title": "Preise: kostenlos nutzbar, Pro für $2.49 im Monat - Dovilo",
         "description": "Dovilo Preise: Die persönliche App ist gratis und unbegrenzt. Pro kostet $2.49 im Monat und bringt KI-Ebene, Desktop, Sync und beide Pakete.",
@@ -683,7 +684,7 @@
           "lead": "Alles aus Gratis, dazu",
           "lines": {
             "planning": "Plane deinen Tag mit ChatGPT, Claude, Gemini oder Grok und nimm den Plan dann in Dovilo an.",
-            "agents": "KI-Aufgaben: Coding-Assistenten wie Claude Code und Cursor erledigen jeden Monat 15 KI-Aufgaben für dich.",
+            "agents": "KI-Aufgaben: Coding-Assistenten wie Claude Code und Cursor erledigen jeden Monat 15 KI-Aufgaben für dich. Die Einrichtung geht auf uns: einmalig 5 zusätzlich.",
             "desktop": "Dovilo Desktop für Windows und Mac",
             "sync": "Cloud-Sync über all deine Geräte",
             "ambience": "Fokus-Atmosphären-Paket: 5 Szenen und 16 Klangebenen",

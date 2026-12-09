@@ -344,7 +344,7 @@
       }
     },
     "ai": {
-      "updated": "2026-11-17",
+      "updated": "2026-12-09",
       "meta": {
         "title": "Liste de tâches MCP où travaille votre agent de code - Dovilo",
         "description": "Claude Code, Cursor et tout client MCP se connectent à Dovilo de partout et ne voient que leurs tâches IA : 9 outils, ni création ni suppression.",
@@ -362,6 +362,7 @@
       "hero": {
         "h1": "Dovilo : la liste de tâches où travaille votre agent de code.",
         "sub": "Claude Code, Cursor et tout client MCP se connectent depuis n'importe quelle machine et ne voient que leurs propres tâches IA.",
+        "setupOffer": "La configuration est offerte : 5 tâches IA en plus, une fois, qui n'expirent jamais.",
         "desktopAlt": "Dovilo Desktop : les Tâches IA d'un projet, groupées selon ce qui demande votre attention",
         "phoneAlt": "Tâches IA de Dovilo sur le téléphone : le même projet avec des tâches en attente de vous, en cours, en file et planifiées",
         "caption": "La même file sur l'ordinateur et le téléphone ; votre propre liste reste à part."
@@ -636,7 +637,7 @@
       }
     },
     "pricing": {
-      "updated": "2026-11-17",
+      "updated": "2026-12-09",
       "meta": {
         "title": "Tarifs : utilisation gratuite, Pro à $2.49 par mois - Dovilo",
         "description": "Tarifs Dovilo : l'app personnelle est gratuite et illimitée, Pro coûte $2.49 par mois et ajoute la couche IA, Desktop, la synchro et les deux packs.",
@@ -683,7 +684,7 @@
           "lead": "Toute l'offre gratuite, plus",
           "lines": {
             "planning": "Planifiez votre journée avec ChatGPT, Claude, Gemini ou Grok, puis approuvez le plan dans Dovilo.",
-            "agents": "Tâches IA : des assistants de code comme Claude Code et Cursor traitent 15 tâches IA par mois pour vous.",
+            "agents": "Tâches IA : des assistants de code comme Claude Code et Cursor traitent 15 tâches IA par mois pour vous. La configuration est offerte : 5 en plus, une fois.",
             "desktop": "Dovilo Desktop pour Windows et Mac",
             "sync": "Synchronisation cloud entre vos appareils",
             "ambience": "Pack Atmosphère de concentration : 5 scènes et 16 couches sonores",

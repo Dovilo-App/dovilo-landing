@@ -342,7 +342,7 @@
       }
     },
     "ai": {
-      "updated": "2026-11-17",
+      "updated": "2026-12-09",
       "meta": {
         "title": "Kodlama ajanının çalıştığı MCP görev listesi - Dovilo",
         "description": "Claude Code, Cursor ve her MCP istemcisi her makineden Dovilo'ya bağlanır ve yalnızca kendi AI görevlerini görür: 9 araç, oluşturma ve silme yok.",
@@ -360,6 +360,7 @@
       "hero": {
         "h1": "Dovilo: kodlama ajanının çalıştığı görev listesi.",
         "sub": "Claude Code, Cursor ve her MCP istemcisi herhangi bir makineden bağlanır ve yalnızca kendi AI görevlerini görür.",
+        "setupOffer": "Kurulum bizden: bir kerelik 5 ek AI görevi, süresi dolmaz.",
         "desktopAlt": "Dovilo Desktop: bir projenin AI Görevleri, ilgi gerektirene göre gruplanmış",
         "phoneAlt": "Telefonda Dovilo AI Görevleri: aynı proje, seni bekleyen, çalışan, sırada ve zamanlanmış görevlerle",
         "caption": "Masada ve telefonda aynı kuyruk; kendi listen dışarıda kalır."
@@ -634,7 +635,7 @@
       }
     },
     "pricing": {
-      "updated": "2026-11-17",
+      "updated": "2026-12-09",
       "meta": {
         "title": "Fiyat: kullanımı ücretsiz, Pro ayda $2.49 - Dovilo",
         "description": "Dovilo fiyatı: kullanımı ücretsiz, Pro ayda $2.49. Kişisel uygulama ücretsiz ve sınırsız; Pro AI katmanı, Desktop, senkronizasyon ve iki paket ekler.",
@@ -681,7 +682,7 @@
           "lead": "Ücretsiz'deki her şey ve",
           "lines": {
             "planning": "Gününü ChatGPT, Claude, Gemini veya Grok ile planla, ardından planı Dovilo'da onayla.",
-            "agents": "AI Görevleri: Claude Code ve Cursor gibi kodlama asistanları senin için ayda 15 AI görevi üzerinde çalışır.",
+            "agents": "AI Görevleri: Claude Code ve Cursor gibi kodlama asistanları senin için ayda 15 AI görevi üzerinde çalışır. Kurulum bizden: bir kerelik 5 ek görev.",
             "desktop": "Windows ve Mac için Dovilo Desktop",
             "sync": "Cihazların arasında bulut senkronizasyonu",
             "ambience": "Odak Atmosfer Paketi: 5 sahne ve 16 ses katmanı",

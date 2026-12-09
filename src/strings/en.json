@@ -344,7 +344,7 @@
       }
     },
     "ai": {
-      "updated": "2026-11-17",
+      "updated": "2026-12-09",
       "meta": {
         "title": "MCP task list your coding agent works out of - Dovilo",
         "description": "Claude Code, Cursor and any MCP client connect to Dovilo from any machine and see only their own AI tasks: 9 tools, no create, no delete.",
@@ -362,6 +362,7 @@
       "hero": {
         "h1": "Dovilo: the task list your coding agent works out of.",
         "sub": "Claude Code, Cursor and any MCP client connect from any machine and see only their own AI tasks.",
+        "setupOffer": "Setup is on us: 5 extra AI tasks, once, that never expire.",
         "desktopAlt": "Dovilo Desktop: AI Tasks of a project, grouped by what needs attention",
         "phoneAlt": "Dovilo AI Tasks on the phone: the same project with tasks awaiting the user, running, queued and scheduled",
         "caption": "The same queue on desk and phone; your own list stays out."
@@ -636,7 +637,7 @@
       }
     },
     "pricing": {
-      "updated": "2026-11-17",
+      "updated": "2026-12-09",
       "meta": {
         "title": "Pricing: free to use, $2.49 a month for Pro - Dovilo",
         "description": "Dovilo pricing: free to use, $2.49 a month for Pro. The personal app is free and unlimited. Pro adds the AI layer, Desktop, sync and both packs.",
@@ -683,7 +684,7 @@
           "lead": "Everything in Free, plus",
           "lines": {
             "planning": "Plan your day with ChatGPT, Claude, Gemini or Grok, then approve the plan in Dovilo.",
-            "agents": "AI Tasks: coding assistants like Claude Code and Cursor work through 15 AI tasks a month for you.",
+            "agents": "AI Tasks: coding assistants like Claude Code and Cursor work through 15 AI tasks a month for you. Setup is on us: 5 extra, once.",
             "desktop": "Dovilo Desktop for Windows and Mac",
             "sync": "Cloud sync across your devices",
             "ambience": "Focus Ambience Pack: 5 scenes and 16 sound layers",
