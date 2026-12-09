@@ -112,6 +112,7 @@ async function fetchPosts() {
 const WIDTHS = [760, 1520];
 const COLUMN_PX = 686;
 const COLUMN_SIZES = `(max-width:${COLUMN_PX + 32}px) calc(100vw - 32px), ${COLUMN_PX}px`;
+const GIF_WARN_BYTES = 3 * 1024 * 1024;
 const usedMedia = new Set();
 let downloaded = 0;
 
@@ -144,8 +145,12 @@ async function pull(a, { w, h, fm, q }) {
     if (fm && h) Object.assign(params, { h: String(h), fit: 'crop' });
     const res = await fetch(cdnUrl(a, params));
     if (!res.ok) throw new Error(`image ${a.id} (${res.status}) — ${cdnUrl(a, params)}`);
-    await writeFile(dest, Buffer.from(await res.arrayBuffer()));
+    const bytes = Buffer.from(await res.arrayBuffer());
+    await writeFile(dest, bytes);
     downloaded++;
+    if (!fm && bytes.length > GIF_WARN_BYTES) {
+      console.warn(`  ! blog/media/${name} is ${(bytes.length / 1048576).toFixed(1)} MB: a GIF this size slows the post and the deploy`);
+    }
   }
   return `${BLOG.base}media/${name}`;
 }
@@ -157,10 +162,11 @@ async function localise(a, { alt = '', caption = '', og = false, body = false } 
   if (body && a.ext === 'gif') {
     /* The GIF once, as stored, at its real size: no srcset, no WebP copies. The one
        extra file is a still of its first frame, which <picture> shows under
-       prefers-reduced-motion (imgTag), so no script is needed. */
+       prefers-reduced-motion (imgTag), so no script is needed. The still is a PNG
+       because a PNG cannot animate: a WebP out of Sanity's pipeline might. */
     return {
       src: await pull(a, {}),
-      still: await pull(a, { w: a.width, fm: 'webp', q: 82 }),
+      still: await pull(a, { w: a.width, fm: 'png', q: 90 }),
       width: a.width,
       height: a.height,
       alt,
@@ -194,7 +200,7 @@ function imgTag(img, { lcp = false } = {}) {
     /* An animated GIF: the GIF is the default, a still WebP stands in when the
        visitor asks for reduced motion. */
     return (
-      `<picture><source media="(prefers-reduced-motion: reduce)" srcset="${esc(img.still)}" type="image/webp">` +
+      `<picture><source media="(prefers-reduced-motion: reduce)" srcset="${esc(img.still)}" type="image/png">` +
       `<img src="${esc(img.src)}" width="${img.width}" height="${img.height}"` +
       ` alt="${esc(img.alt)}" loading="lazy" decoding="async"></picture>`
     );
@@ -319,7 +325,7 @@ function renderMarkdown(md, images, slug) {
     },
   });
 
-  return components(marked.parse(String(md || ''), { async: false }));
+  return components(marked.parse(String(md || ''), { async: false }), slug);
 }
 
 /* What Markdown makes, mapped onto the design system's components (Post in
@@ -333,7 +339,7 @@ function renderMarkdown(md, images, slug) {
    Markdown title that stands alone is always a figure, whatever its width, and
    the title is its figcaption. A caption marker left in a paragraph with other
    text is dropped. */
-function components(html) {
+function components(html, slug) {
   return html
     .replace(/<table>([\s\S]*?)<\/table>/g, '<div class="table-wrap"><table class="table">$1</table></div>')
     .replace(/<pre>([\s\S]*?)<\/pre>/g, '<div class="code"><pre>$1</pre></div>')
@@ -346,7 +352,10 @@ function components(html) {
         return w >= COLUMN_PX ? `<figure class="figure">${img}</figure>` : whole;
       }
     )
-    .replace(/<!--caption:[^>]*?-->/g, '');
+    .replace(/<!--caption:([^>]*?)-->/g, (_, cap) => {
+      console.warn(`  ! ${slug}: the caption "${decodeURIComponent(cap)}" is dropped: its image is not alone in a paragraph (in a link, a list or a table?)`);
+      return '';
+    });
 }
 
 /* A leading list of nothing but in-page links is a table of contents. On the
