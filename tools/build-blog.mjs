@@ -112,6 +112,7 @@ async function fetchPosts() {
 const WIDTHS = [760, 1520];
 const COLUMN_PX = 686;
 const COLUMN_SIZES = `(max-width:${COLUMN_PX + 32}px) calc(100vw - 32px), ${COLUMN_PX}px`;
+const GIF_WARN_BYTES = 3 * 1024 * 1024;
 const usedMedia = new Set();
 let downloaded = 0;
 
@@ -129,28 +130,50 @@ function assetFromUrl(url) {
 
 function cdnUrl(a, params) {
   const qs = new URLSearchParams(params).toString();
-  return `https://cdn.sanity.io/images/${SANITY.projectId}/${SANITY.dataset}/${a.id}-${a.width}x${a.height}.${a.ext}?${qs}`;
+  return `https://cdn.sanity.io/images/${SANITY.projectId}/${SANITY.dataset}/${a.id}-${a.width}x${a.height}.${a.ext}${qs ? `?${qs}` : ''}`;
 }
 
 /* Sanity's image pipeline does the resize and the WebP/JPEG encode; we only keep
-   the result, so the published page serves it from our own origin. */
+   the result, so the published page serves it from our own origin. With no `fm`
+   the asset is pulled as stored: no resize, no re-encode (an animated GIF). */
 async function pull(a, { w, h, fm, q }) {
-  const name = `${a.id}-${w}${h ? `x${h}` : ''}.${fm}`;
+  const name = fm ? `${a.id}-${w}${h ? `x${h}` : ''}.${fm}` : `${a.id}.${a.ext}`;
   usedMedia.add(name);
   const dest = path.join(MEDIA, name);
   if (!(await exists(dest))) {
-    const params = { w: String(w), fm, q: String(q) };
-    if (h) Object.assign(params, { h: String(h), fit: 'crop' });
+    const params = fm ? { w: String(w), fm, q: String(q) } : {};
+    if (fm && h) Object.assign(params, { h: String(h), fit: 'crop' });
     const res = await fetch(cdnUrl(a, params));
     if (!res.ok) throw new Error(`image ${a.id} (${res.status}) — ${cdnUrl(a, params)}`);
-    await writeFile(dest, Buffer.from(await res.arrayBuffer()));
+    const bytes = Buffer.from(await res.arrayBuffer());
+    await writeFile(dest, bytes);
     downloaded++;
+    if (!fm && bytes.length > GIF_WARN_BYTES) {
+      console.warn(`  ! blog/media/${name} is ${(bytes.length / 1048576).toFixed(1)} MB: a GIF this size slows the post and the deploy`);
+    }
   }
   return `${BLOG.base}media/${name}`;
 }
 
-/** Local, responsive copies of one Sanity image. `og` adds the 1200×630 share card. */
-async function localise(a, { alt = '', caption = '', og = false } = {}) {
+/** Local, responsive copies of one Sanity image. `og` adds the 1200×630 share card.
+   `body` marks an image inside a post's Markdown: a GIF there is kept animated.
+   A cover is never a GIF here, so the LCP image and the share card stay WebP and JPEG. */
+async function localise(a, { alt = '', caption = '', og = false, body = false } = {}) {
+  if (body && a.ext === 'gif') {
+    /* The GIF once, as stored, at its real size: no srcset, no WebP copies. The one
+       extra file is a still of its first frame, which <picture> shows under
+       prefers-reduced-motion (imgTag), so no script is needed. The still is a PNG
+       because a PNG cannot animate: a WebP out of Sanity's pipeline might. */
+    return {
+      src: await pull(a, {}),
+      still: await pull(a, { w: a.width, fm: 'png', q: 90 }),
+      width: a.width,
+      height: a.height,
+      alt,
+      caption,
+      og: null,
+    };
+  }
   const widths = WIDTHS.filter((w) => w <= a.width);
   if (!widths.length) widths.push(a.width);
 
@@ -173,6 +196,15 @@ async function localise(a, { alt = '', caption = '', og = false } = {}) {
 /* `lcp` is the cover: above the fold, so it is fetched first and never lazy
    (CLAUDE.md, Performance). Every other image waits until it nears the view. */
 function imgTag(img, { lcp = false } = {}) {
+  if (img.still) {
+    /* An animated GIF: the GIF is the default, a still WebP stands in when the
+       visitor asks for reduced motion. */
+    return (
+      `<picture><source media="(prefers-reduced-motion: reduce)" srcset="${esc(img.still)}" type="image/png">` +
+      `<img src="${esc(img.src)}" width="${img.width}" height="${img.height}"` +
+      ` alt="${esc(img.alt)}" loading="lazy" decoding="async"></picture>`
+    );
+  }
   const responsive = img.srcset?.includes(',')
     ? ` srcset="${esc(img.srcset)}" sizes="${COLUMN_SIZES}"`
     : '';
@@ -189,7 +221,7 @@ async function markdownImages(md) {
     const url = m[1];
     if (map.has(url)) continue;
     const a = assetFromUrl(url);
-    if (a) map.set(url, await localise(a));
+    if (a) map.set(url, await localise(a, { body: true }));
   }
   return map;
 }
@@ -277,16 +309,23 @@ function renderMarkdown(md, images, slug) {
       },
       image(token) {
         const local = images.get(token.href);
-        if (local) return imgTag({ ...local, alt: token.text || local.alt });
+        if (local) {
+          const img = imgTag({ ...local, alt: token.text || local.alt });
+          /* A Markdown title is the caption, never a title attribute. It rides along as a
+             marker that components() turns into a figure when the image stands alone. */
+          return token.title ? `${img}<!--caption:${encodeURIComponent(token.title)}-->` : img;
+        }
         /* Anything not in Sanity stays where it is — but it is worth knowing about,
            because the rest of the site serves every byte from its own origin. */
         console.warn(`  ! ${slug}: image left on a third-party origin — ${token.href}`);
-        return `<img src="${esc(token.href)}" alt="${esc(token.text || '')}" loading="lazy" decoding="async">`;
+        return `<img src="${esc(token.href)}" alt="${esc(token.text || '')}" loading="lazy" decoding="async">${
+          token.title ? `<!--caption:${encodeURIComponent(token.title)}-->` : ''
+        }`;
       },
     },
   });
 
-  return components(marked.parse(String(md || ''), { async: false }));
+  return components(marked.parse(String(md || ''), { async: false }), slug);
 }
 
 /* What Markdown makes, mapped onto the design system's components (Post in
@@ -296,14 +335,27 @@ function renderMarkdown(md, images, slug) {
    <table class="…">) is left whole rather than half-wrapped. Code inside a fence
    is escaped, so none of these can match inside one. A figure draws its image at
    the column's full width, so only an image at least that wide is lifted into
-   one; a smaller one keeps its own size in its paragraph. */
-function components(html) {
+   one; a smaller one keeps its own size in its paragraph. An image with a
+   Markdown title that stands alone is always a figure, whatever its width, and
+   the title is its figcaption. A caption marker left in a paragraph with other
+   text is dropped. */
+function components(html, slug) {
   return html
     .replace(/<table>([\s\S]*?)<\/table>/g, '<div class="table-wrap"><table class="table">$1</table></div>')
     .replace(/<pre>([\s\S]*?)<\/pre>/g, '<div class="code"><pre>$1</pre></div>')
-    .replace(/<p>(<img [^>]*\bwidth="(\d+)"[^>]*>)<\/p>/g, (whole, img, w) =>
-      +w >= COLUMN_PX ? `<figure class="figure">${img}</figure>` : whole
-    );
+    .replace(
+      /<p>(<picture>(?:(?!<\/picture>)[\s\S])*<\/picture>|<img [^>]*>)(?:<!--caption:([^>]*?)-->)?<\/p>/g,
+      (whole, img, cap) => {
+        const caption = cap ? decodeURIComponent(cap) : '';
+        const w = +/<img [^>]*\bwidth="(\d+)"/.exec(img)?.[1];
+        if (caption) return `<figure class="figure">${img}<figcaption>${esc(caption)}</figcaption></figure>`;
+        return w >= COLUMN_PX ? `<figure class="figure">${img}</figure>` : whole;
+      }
+    )
+    .replace(/<!--caption:([^>]*?)-->/g, (_, cap) => {
+      console.warn(`  ! ${slug}: the caption "${decodeURIComponent(cap)}" is dropped: its image is not alone in a paragraph (in a link, a list or a table?)`);
+      return '';
+    });
 }
 
 /* A leading list of nothing but in-page links is a table of contents. On the

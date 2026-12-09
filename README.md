@@ -220,6 +220,10 @@ exporting to it drops tables and turns most inline links into plain text.
 - A cover image goes in `mainImage`, with alt text. Images on the Sanity CDN are pulled into
   `blog/media/` as WebP at build time (plus a 1200×630 JPEG for share cards, because social
   crawlers are unreliable with WebP); anything hosted elsewhere stays remote and the build says so.
+- A GIF in a post's body is the exception: it is pulled once as stored and shown animated, with a still
+  PNG of its first frame for visitors who ask for reduced motion (`<picture>`, no script). A body image
+  with a Markdown title, `![alt](url "caption")`, that stands alone in its paragraph becomes a figure
+  with the title as its caption.
 - `publishedAt` in the future holds the post back until a later build — the workflow's daily run
   releases it.
 

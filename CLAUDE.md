@@ -409,6 +409,10 @@ overwrites them. `npm run build:pages -- --check` fails when they are out of ste
 - `blog/index.html` and every `blog/<slug>/index.html` are build output. Edit `tools/template.mjs`
   (the shell) or the page bodies in `tools/build-blog.mjs`, and re-run the build; editing the HTML
   is silently reverted on the next publish.
+- **Blog images:** a body image comes in as resized WebP, except a GIF, which is pulled once as stored and
+  drawn at its real size in a `<picture>` whose `prefers-reduced-motion` source is a still PNG (no script);
+  a cover is never a GIF. An image alone in its paragraph with a Markdown title (`![alt](url "caption")`)
+  is always a `<figure>` with that title as its `<figcaption>`, and gets no `title` attribute.
 - An index's sitemap `lastmod` (and a language copy's JSON-LD `dateModified`) is the later of its
   newest post's date and `pages.blog.updated` in that language's strings file. Change the index's
   own words (`h1`, `intro`, `count`, `rss`, `english`, `empty`) and bump that date in the same
