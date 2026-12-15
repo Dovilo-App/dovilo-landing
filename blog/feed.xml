@@ -6,7 +6,133 @@
   <atom:link href="https://dovilo.app/blog/feed.xml" rel="self" type="application/rss+xml"/>
   <description>Notes written while building Dovilo, a free to-do list with a focus timer and a city builder, by one engineer in Istanbul.</description>
   <language>en</language>
-  <lastBuildDate>Wed, 09 Dec 2026 14:00:22 GMT</lastBuildDate>
+  <lastBuildDate>Tue, 15 Dec 2026 09:00:00 GMT</lastBuildDate>
+  <item>
+    <title>Context management for coding agents</title>
+    <link>https://dovilo.app/blog/context-management-for-coding-agents/</link>
+    <guid isPermaLink="true">https://dovilo.app/blog/context-management-for-coding-agents/</guid>
+    <pubDate>Tue, 15 Dec 2026 09:00:00 GMT</pubDate>
+    <description>How a solo developer keeps coding agents on track: a short brief, project documents, numbered decisions and tasks that carry their own context.</description>
+    <category>Building Dovilo</category>
+    <category>AI &amp; agents</category>
+    <content:encoded><![CDATA[<nav aria-label="On this page">
+<p>On this page</p>
+<ul>
+<li><a href="#why-the-chat-is-the-wrong-place-for-memory">Why the chat is the wrong place for memory</a></li>
+<li><a href="#split-the-context-between-planning-and-coding">Split the context between planning and coding</a></li>
+<li><a href="#four-layers-from-smallest-to-largest">Four layers, from smallest to largest</a></li>
+<li><a href="#the-brief-stays-short">The brief stays short</a></li>
+<li><a href="#documents-hold-the-rules-and-the-decisions">Documents hold the rules and the decisions</a></li>
+<li><a href="#a-task-carries-only-its-own-context">A task carries only its own context</a></li>
+<li><a href="#a-status-page-instead-of-a-long-chat">A status page instead of a long chat</a></li>
+<li><a href="#more-than-one-project">More than one project</a></li>
+<li><a href="#what-does-not-work-yet">What does not work yet</a></li>
+<li><a href="#try-it-on-one-project">Try it on one project</a></li>
+<li><a href="#frequently-asked-questions">Frequently asked questions</a></li>
+</ul>
+</nav>
+<p>A coding agent starts every session knowing nothing about yesterday. The usual fix is a longer chat, a bigger prompt, or pasting the same explanation again. All three fill the context window with text the agent mostly does not need for the task in front of it.</p>
+<p>I am one developer, and since 27 October 2026 the code for Dovilo has been written by Claude Code agents, one per repository. This post is how I keep their context small and their memory complete at the same time. The short version: nothing important lives in a chat.</p>
+<p>This is my own workflow, not a mode built into the product. Dovilo gives you the projects, briefs, documents and tasks; how you arrange them is yours to decide.</p>
+<h2 id="why-the-chat-is-the-wrong-place-for-memory">Why the chat is the wrong place for memory</h2>
+<p>A chat is ordered by time, not by topic. The decision you made on Monday sits under two hundred messages by Thursday. When the session ends or the window is compacted, the agent keeps a summary of a summary.</p>
+<p>A chat also belongs to one model in one app. If the memory is there, you cannot change the model, open a second session, or hand the same project to another agent without explaining it all again.</p>
+<p>So the rule I work by is simple. If an agent will need it next week, it is written down somewhere every agent can read, and the chat is only where the work gets discussed.</p>
+<h2 id="split-the-context-between-planning-and-coding">Split the context between planning and coding</h2>
+<p>The biggest saving is not a shorter prompt. It is that no single context holds everything.</p>
+<ul>
+<li><strong>The AI I plan with knows the work, not the code.</strong> It does not read the app or server repositories. It knows the product, the decisions and the order of work, and what it knows about the code comes from the agents&#39; reports.</li>
+<li><strong>A coding agent knows its task, not the plan.</strong> It knows its repository and the one small task in front of it, plus the documents that task names.</li>
+</ul>
+<p>The planner does not spend its window on source files, and the agent does not spend its window on the roadmap. Each side reads only what its own job needs, and the task is the narrow bridge between them.</p>
+<h2 id="four-layers-from-smallest-to-largest">Four layers, from smallest to largest</h2>
+<div class="table-wrap"><table class="table">
+<thead>
+<tr>
+<th>Layer</th>
+<th>Size</th>
+<th>Changes</th>
+<th>Holds</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Project brief</td>
+<td>A short note, at most 4,000 characters</td>
+<td>Rarely</td>
+<td>What the project is, what is where, how to reach it</td>
+</tr>
+<tr>
+<td>Project documents</td>
+<td>Markdown, up to 200,000 bytes each</td>
+<td>When a decision changes</td>
+<td>Rules, design language, decision records, checklists</td>
+</tr>
+<tr>
+<td>Status</td>
+<td>One document</td>
+<td>Every session</td>
+<td>Where things stand and what comes next</td>
+</tr>
+<tr>
+<td>Task</td>
+<td>A description and a context</td>
+<td>Once</td>
+<td>What to do now, what not to touch, how to check it</td>
+</tr>
+</tbody></table>
+</div>
+<p>The order matters. An agent reads the small things always and the large things only when a task points to them.</p>
+<figure class="figure"><picture><source media="(prefers-reduced-motion: reduce)" srcset="/blog/media/9adbf499c8a83f00a07cbbb578c174c4313a230c-960.png" type="image/png"><img src="/blog/media/9adbf499c8a83f00a07cbbb578c174c4313a230c.gif" width="960" height="640" alt="Animated diagram: a small chat on the left, and a brief, documents, a status page and a task feeding a coding agent through Dovilo" loading="lazy" decoding="async"></picture><figcaption>The chat stays small. The brief, the documents, Status and the task hold the memory, and the agent loads only what its task needs.</figcaption></figure>
+<h2 id="the-brief-stays-short">The brief stays short</h2>
+<p>In Dovilo each repository is a project, and each project has a brief. Mine used to be long lists of rules. That was a mistake: a brief is read on every task, so every rule in it is paid for every time.</p>
+<p>Now a brief answers three questions: what is this project, what is where, and how do I reach it. Everything else moved into documents.</p>
+<h2 id="documents-hold-the-rules-and-the-decisions">Documents hold the rules and the decisions</h2>
+<p>Each project holds its own Markdown documents: architecture rules, design language, decision analyses. Documents that concern more than one repository sit in a parent project, and the agents of every sub-project can read them.</p>
+<p>Two details keep this useful:</p>
+<ul>
+<li><strong>Decisions have numbers.</strong> Every product or technical decision gets a number that is unique across the whole project. A task can say &quot;this implements A150&quot; and the agent knows exactly which document to open.</li>
+<li><strong>Agents fetch, they are not fed.</strong> The agent&#39;s <code>read_context</code> tool returns the brief and a directory of the project&#39;s documents: title, version and size. The text of one document comes back only when the agent asks for it by id.</li>
+</ul>
+<p>The repositories carry no <code>docs/</code> folder any more. Each <code>CLAUDE.md</code> stays, and points to the documents by name.</p>
+<p>Agents cannot write documents. The AI I plan with proposes a new document or a change, I read it on my phone and approve or reject it, and Dovilo keeps the last five versions.</p>
+<h2 id="a-task-carries-only-its-own-context">A task carries only its own context</h2>
+<p>A task is the one piece of context written for a single piece of work. Mine have a description under 2,000 characters and a context I keep under 6,000, although the limit is 8,000. If the material is larger than that, it becomes a document and the task names it.</p>
+<p>A task says what to do, what not to touch, which documents to read, and how to check the result. It also says what the report should contain, including what was not tested. When the agent finishes, the report lands on the same task, so the next session can read what happened without anyone retelling it.</p>
+<h2 id="a-status-page-instead-of-a-long-chat">A status page instead of a long chat</h2>
+<p>The planning side has the same problem as the agents: a new chat knows nothing. So one document, Status, says where everything stands: what is live, what is open, what comes next, and the next free decision number.</p>
+<p>Every planning session starts by reading Status and ends by proposing an update to it. I approve the update like any other change. A new chat is useful within a minute, and I never scroll back through an old one.</p>
+<h2 id="more-than-one-project">More than one project</h2>
+<p>I run all of my work this way, not only Dovilo. My other projects sit in the same app as their own parent projects, each with its briefs, documents and agents, and I do not use a second tool to track any of them.</p>
+<p>That is the part that changed my days the most. Moving between projects used to mean rebuilding the picture in my head and then in a prompt. Now the picture is already written down, and the agent reads it before I have finished my coffee.</p>
+<h2 id="what-does-not-work-yet">What does not work yet</h2>
+<ul>
+<li><strong>Reads are heavier than they should be.</strong> Listing tasks returns more detail than a first look needs. I am measuring the responses now and trimming them so that the first call is an overview and the agent asks for the rest.</li>
+<li><strong>Status grew.</strong> In one month my Status document passed 50 KB, and it is read at the start of every session. A status page needs pruning like any other context, and I am splitting the history out of it.</li>
+<li><strong>Approval is on the phone.</strong> Document proposals are reviewed in the mobile app.</li>
+<li><strong>There is no data export.</strong> The documents live in Dovilo.</li>
+</ul>
+<h2 id="try-it-on-one-project">Try it on one project</h2>
+<ol>
+<li>Get Dovilo on the <a href="https://apps.apple.com/app/dovilo/id6761195015?ct=blog_context&amp;mt=8" target="_blank" rel="noopener">App Store</a> or <a href="https://play.google.com/store/apps/details?id=com.dovilo.app&amp;utm_source=blog&amp;utm_medium=article&amp;utm_campaign=blog_context" target="_blank" rel="noopener">Google Play</a> and start the 7-day Pro trial. Pro is $2.49/month. Setup is on us: every Pro account, trial included, gets 5 extra AI tasks once, and they never expire.</li>
+<li>Create a project for one repository and write a brief of a few lines.</li>
+<li>Move one rule file out of the repo into a project document, and point your <code>CLAUDE.md</code> at it.</li>
+<li>Connect your coding agent with the <a href="https://dovilo.app/docs/setup/">guided setup</a>.</li>
+<li>Write one task that names the document, and tell the agent to take its next Dovilo task.</li>
+</ol>
+<p>The tool reference is on <a href="https://dovilo.app/docs/mcp/">dovilo.app/docs/mcp</a>.</p>
+<h2 id="frequently-asked-questions">Frequently asked questions</h2>
+<p><strong>Is this not just a <code>docs/</code> folder with extra steps?</strong>
+A folder works for one agent in one repo. Documents in a project are readable by the AI you plan with and by every agent assigned to the project, and a change to them goes through an approval instead of a commit.</p>
+<p><strong>How long should a project brief be?</strong>
+A few lines. If a sentence is a rule rather than a description, it belongs in a document.</p>
+<p><strong>Do agents read every document on every task?</strong>
+No. They get the directory, and fetch the documents the task names.</p>
+<p><strong>Can the agent change a document?</strong>
+No. Agents read documents and write notes on their tasks. Document changes are proposed by the AI app you plan with and approved by you.</p>
+<p><strong>Does this work with agents other than Claude Code?</strong>
+The agent side is an MCP server, so Cursor and other MCP clients connect the same way. My own agents are Claude Code.</p>
+]]></content:encoded>
+  </item>
   <item>
     <title>How I build Dovilo with Dovilo: one engineer, five coding agents</title>
     <link>https://dovilo.app/blog/how-i-build-dovilo-with-dovilo/</link>
