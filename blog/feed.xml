@@ -6,7 +6,135 @@
   <atom:link href="https://dovilo.app/blog/feed.xml" rel="self" type="application/rss+xml"/>
   <description>Notes written while building Dovilo, a free to-do list with a focus timer and a city builder, by one engineer in Istanbul.</description>
   <language>en</language>
-  <lastBuildDate>Tue, 15 Dec 2026 09:00:00 GMT</lastBuildDate>
+  <lastBuildDate>Tue, 22 Dec 2026 09:00:00 GMT</lastBuildDate>
+  <item>
+    <title>Switching AI models mid-project without losing context</title>
+    <link>https://dovilo.app/blog/switching-ai-models-without-losing-context/</link>
+    <guid isPermaLink="true">https://dovilo.app/blog/switching-ai-models-without-losing-context/</guid>
+    <pubDate>Tue, 22 Dec 2026 09:00:00 GMT</pubDate>
+    <description>Change the AI model or app you plan and code with, and keep the project: what carries over through a shared task list and documents, and what does not.</description>
+    <category>Building Dovilo</category>
+    <category>AI &amp; agents</category>
+    <content:encoded><![CDATA[<nav aria-label="On this page">
+<p>On this page</p>
+<ul>
+<li><a href="#the-worry-is-about-the-chat-not-the-model">The worry is about the chat, not the model</a></li>
+<li><a href="#what-carries-over">What carries over</a></li>
+<li><a href="#the-planner-and-the-coder-hold-different-context">The planner and the coder hold different context</a></li>
+<li><a href="#what-does-not-carry-over">What does not carry over</a></li>
+<li><a href="#switching-the-ai-you-plan-with">Switching the AI you plan with</a></li>
+<li><a href="#switching-the-coding-agent">Switching the coding agent</a></li>
+<li><a href="#say-which-model-a-task-wants">Say which model a task wants</a></li>
+<li><a href="#a-cold-start-timed">A cold start, timed</a></li>
+<li><a href="#what-does-not-work-yet">What does not work yet</a></li>
+<li><a href="#try-it">Try it</a></li>
+<li><a href="#frequently-asked-questions">Frequently asked questions</a></li>
+</ul>
+</nav>
+<p>A new model comes out, or the one you use is slow today, or a task would be cheaper on something smaller. You want to switch. What stops you is the thought of the forty messages of context sitting in the chat you would leave behind.</p>
+<p>I am one developer building Dovilo with AI coding agents, and I stopped having that worry when I moved the project out of the chat and into Dovilo itself. It keeps the brief, the documents and the tasks in one place, and the AI you plan with and your coding agents read them from there. This post is what moves with you when you change models, what does not, and how to set a project up so the switch costs a minute.</p>
+<p>What follows is my own setup, not a mode built into the product. Dovilo gives you the projects, briefs, documents and tasks, and you can build a different workflow on them.</p>
+<h2 id="the-worry-is-about-the-chat-not-the-model">The worry is about the chat, not the model</h2>
+<p>Models are replaceable. What is not replaceable is what you told one of them: the decisions, the rules, the state of the work. If all of that exists only as conversation history, changing the model means losing it or pasting it.</p>
+<p>The fix is not a better way to export a chat. It is to keep the project somewhere that every model reads the same way. For me that is Dovilo: a task list with project briefs and documents, reached over MCP.</p>
+<h2 id="what-carries-over">What carries over</h2>
+<div class="table-wrap"><table class="table">
+<thead>
+<tr>
+<th>Thing</th>
+<th>Where it lives</th>
+<th>Who can read it</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>What the project is</td>
+<td>Project brief</td>
+<td>The AI app you plan with, and every agent assigned to the project</td>
+</tr>
+<tr>
+<td>Rules and decisions</td>
+<td>Project documents</td>
+<td>The same</td>
+</tr>
+<tr>
+<td>What is being worked on</td>
+<td>AI tasks, with steps and status</td>
+<td>The same</td>
+</tr>
+<tr>
+<td>What an agent did and did not test</td>
+<td>The report on the task</td>
+<td>You, the planning AI, the next agent</td>
+</tr>
+<tr>
+<td>What you answered</td>
+<td>The reply on the task</td>
+<td>The agent that asked</td>
+</tr>
+</tbody></table>
+</div>
+<p>None of this is stored in a model&#39;s memory or in a chat. A model that connects for the first time reads the same brief, the same documents and the same open tasks as the one it replaced.</p>
+<h2 id="the-planner-and-the-coder-hold-different-context">The planner and the coder hold different context</h2>
+<p>Switching is easy for a second reason: no model in this setup has to hold everything.</p>
+<ul>
+<li><strong>The AI I plan with knows the work, not the code.</strong> It does not read the app or server repositories. It knows the product, the decisions and the order of work, and it learns about the code from the agents&#39; reports.</li>
+<li><strong>The coding agent knows its task, not the plan.</strong> It gets one small, scoped task, the project brief and the documents that task names.</li>
+</ul>
+<p>So a replacement model never needs the whole project loaded. A new planner reads Status and the open tasks. A new coding agent reads one task. Each context stays small, and that is what makes the switch cheap.</p>
+<figure class="figure"><picture><source media="(prefers-reduced-motion: reduce)" srcset="/blog/media/ae2aeab460023ef712a99e56324d7343a466a5cc-960.png" type="image/png"><img src="/blog/media/ae2aeab460023ef712a99e56324d7343a466a5cc.gif" width="960" height="640" alt="Animated diagram: three AI models taking turns above Dovilo and three coding agents below, all connected to the same project" loading="lazy" decoding="async"></picture><figcaption>The project sits in the middle. The model that plans and the agent that codes can change; both read the same brief, documents and tasks.</figcaption></figure>
+<h2 id="what-does-not-carry-over">What does not carry over</h2>
+<p>It would be dishonest to say everything moves.</p>
+<ul>
+<li><strong>Reasoning that was never written down.</strong> If a decision was made in a chat and nobody recorded it, the next model does not know it. This is why my decisions get a number and a document.</li>
+<li><strong>Your unstated preferences.</strong> A model that has worked with you for a week has picked up habits. A new one has not. Preferences that matter belong in a document.</li>
+<li><strong>Skill.</strong> A smaller model reads the same context and may still do a worse job on a hard task.</li>
+<li><strong>The connection itself.</strong> Each AI app is connected once, and you choose what it may see.</li>
+</ul>
+<h2 id="switching-the-ai-you-plan-with">Switching the AI you plan with</h2>
+<p>Dovilo&#39;s Personal MCP connects to ChatGPT, Claude, Gemini and Grok. You <a href="https://dovilo.app/plan/#connect-your-ai">connect the app</a>, choose which lists it may see and whether it may propose AI tasks, and it can read your projects and propose plans, tasks and document changes. Every proposal waits for your approval.</p>
+<p>Switching means connecting the other app and starting a chat with &quot;read the Status document and the open tasks&quot;. There is nothing to migrate.</p>
+<p>Two things to know:</p>
+<ul>
+<li>There is one connection per AI app. Connecting again from the same app replaces the earlier connection.</li>
+<li>Every chat inside one AI app shares that connection&#39;s access.</li>
+</ul>
+<h2 id="switching-the-coding-agent">Switching the coding agent</h2>
+<p>On the agent side, each agent has a key and is assigned to projects. The agent is an MCP client pointed at <code>https://dovilo.app/mcp/agents</code>. Claude Code, Cursor and other MCP clients connect the same way.</p>
+<p>A different agent, or the same agent on a different model, picks up the next approved task, reads the brief and the documents the task names, and continues. A task another agent is still running can&#39;t be taken over. Once it is back in the queue, the next agent finds the notes and the state of each step on it.</p>
+<h2 id="say-which-model-a-task-wants">Say which model a task wants</h2>
+<p>Once switching is cheap, you can choose a model per task instead of per project. Every task I write starts with a short block that says which model and effort to use and which task has to be done first. An agent that cannot honour it does not start.</p>
+<p>My default is a medium-effort model. Anything that touches data, sync or compatibility with older app versions gets a stronger model at high effort. Agents can also record the model, tokens, cost estimate and duration on the task, so the choice can be checked against what it cost.</p>
+<h2 id="a-cold-start-timed">A cold start, timed</h2>
+<p>On 11 November 2026 I tested this the hard way. I opened a new claude.ai project with no history and gave it one handoff prompt to set up the same workflow for a different, unrelated repository. About 75 minutes later there were two finished agent tasks and a merged pull request.</p>
+<p>That run became the <a href="https://dovilo.app/docs/setup/">guided setup</a>, with one path for an existing repo and one for a new project.</p>
+<p>I run all of my projects this way now, not only Dovilo, and I do not use another tool to manage any of them. A new chat, a new model or a new agent starts from the same written state.</p>
+<h2 id="what-does-not-work-yet">What does not work yet</h2>
+<ul>
+<li><strong>I have not benchmarked models against each other.</strong> My own setup is Claude for planning and Claude Code for the agents. The claim here is that the context moves, not that every model does equally well with it.</li>
+<li><strong>The agent does not start by itself.</strong> After approving a task I still tell the agent to take it. If you want that step automated, Dovilo sends a signed <a href="https://dovilo.app/docs/webhooks/">webhook</a> when a task is created or its status changes, and your own harness can start the agent from it. The open-source <a href="https://github.com/Dovilo-App/dovilo-langgraph-demo" target="_blank" rel="noopener">LangGraph demo</a> works this way.</li>
+<li><strong>One connection per AI app.</strong> Two separate connections from the same app cannot work at once.</li>
+</ul>
+<h2 id="try-it">Try it</h2>
+<ol>
+<li>Get Dovilo on the <a href="https://apps.apple.com/app/dovilo/id6761195015?ct=blog_switch&amp;mt=8" target="_blank" rel="noopener">App Store</a> or <a href="https://play.google.com/store/apps/details?id=com.dovilo.app&amp;utm_source=blog&amp;utm_medium=article&amp;utm_campaign=blog_switch" target="_blank" rel="noopener">Google Play</a> and start the 7-day Pro trial. Pro is $2.49/month and includes 15 AI tasks a month. Setup is on us: every Pro account, trial included, gets 5 extra AI tasks once, and they never expire.</li>
+<li>Put one project&#39;s brief and one rules document into Dovilo.</li>
+<li>Connect the AI app you plan with, and one coding agent.</li>
+<li>Finish a task. Then open a different AI app or a new chat, connect it, and ask it what is open in the project.</li>
+</ol>
+<p>The agent side is described on <a href="https://dovilo.app/ai/">dovilo.app/ai</a>.</p>
+<h2 id="frequently-asked-questions">Frequently asked questions</h2>
+<p><strong>Do I have to move my chat history?</strong>
+No. Nothing in this setup depends on chat history. What matters is in the brief, the documents and the tasks.</p>
+<p><strong>Can two AI apps be connected at the same time?</strong>
+Yes, one connection per app. Each one sees the lists you allowed for it.</p>
+<p><strong>Can an AI see my personal to-do list?</strong>
+The AI app you plan with sees the lists you choose. Coding agents never see My Tasks: there is no tool on their side that reads it.</p>
+<p><strong>Can a model delete something when I switch?</strong>
+No. Neither MCP server has a delete tool, and every AI write waits for your approval.</p>
+<p><strong>Does a cheaper model work for agent tasks?</strong>
+For small, well scoped tasks it often does. The task says which model it wants, so you decide per task.</p>
+]]></content:encoded>
+  </item>
   <item>
     <title>Context management for coding agents</title>
     <link>https://dovilo.app/blog/context-management-for-coding-agents/</link>

@@ -808,6 +808,7 @@ It is a solo-built product, shipping regularly on four platforms. Releases are p
 
 Long-form posts, newest first — full text at each link, and an RSS feed at https://dovilo.app/blog/feed.xml.
 
+- [Switching AI models mid-project without losing context](https://dovilo.app/blog/switching-ai-models-without-losing-context/) — 2026-12-22. Change the AI model or app you plan and code with, and keep the project: what carries over through a shared task list and documents, and what does not.
 - [Context management for coding agents](https://dovilo.app/blog/context-management-for-coding-agents/) — 2026-12-15. How a solo developer keeps coding agents on track: a short brief, project documents, numbered decisions and tasks that carry their own context.
 - [How I build Dovilo with Dovilo: one engineer, five coding agents](https://dovilo.app/blog/how-i-build-dovilo-with-dovilo/) — 2026-12-09. One engineer, five Claude Code agents, one task list: how Dovilo is planned, approved on a phone and shipped, and what still does not work.
 - [Task manager for programmers: what to look for](https://dovilo.app/blog/task-manager-for-programmers-what-to-look-for-in-2026/) — 2026-10-04. Developer task management has three separate layers: your own plan, the team issue tracker, and the agent queue. Most tools cover one. Here is how to tell which you need.
