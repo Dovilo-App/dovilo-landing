@@ -36,6 +36,7 @@
 <p>What follows is my own setup, not a mode built into the product. Dovilo gives you the projects, briefs, documents and tasks, and you can build a different workflow on them.</p>
 <h2 id="the-worry-is-about-the-chat-not-the-model">The worry is about the chat, not the model</h2>
 <p>Models are replaceable. What is not replaceable is what you told one of them: the decisions, the rules, the state of the work. If all of that exists only as conversation history, changing the model means losing it or pasting it.</p>
+<p>Many people already write this down, in a docs folder or in the agent&#39;s own memory. That works while you have one repo and one agent. But the folder stays in its repo, where your other agents and the AI app you plan with can&#39;t read it, and the memory stays with the agent that wrote it.</p>
 <p>The fix is not a better way to export a chat. It is to keep the project somewhere that every model reads the same way. For me that is Dovilo: a task list with project briefs and documents, reached over MCP.</p>
 <h2 id="what-carries-over">What carries over</h2>
 <div class="table-wrap"><table class="table">
